@@ -8,16 +8,19 @@ on:
   workflow_dispatch:
 
 jobs:
-  build-and-validate:
+  test:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Validate Manifest & Assets
-        run: |
-          if [ -f "manifest.json" ]; then
-            python3 -c "import json; json.load(open('manifest.json'))"
-            echo "Manifest V3 verified successfully!"
-          fi
-          echo "Extension assets verified successfully!"
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Validate extension manifest
+        run: node -e "JSON.parse(require('fs').readFileSync('manifest.json','utf8')); console.log('manifest ok')"
+
+      - name: Run unit tests
+        run: node --test tests/extension.test.js 
